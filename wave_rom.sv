@@ -3,19 +3,20 @@
 `default_nettype none
 
 module wave_rom # (
-    parameter int DLEN = 16,
-    parameter int ALEN = 8
+    parameter string FILENAME   = "wave_rom.mem",
+    parameter int BIT_DEPTH     = 16,
+    parameter int LUT_ADDRS     = 8
 ) (
-    input var logic                 sys_clk,
+    input   logic                   sys_clk,
 
-    input var logic     [ALEN-1:0]  i_raddr,
-    output var logic    [DLEN-1:0]  o_rdata
+    input   logic   [LUT_ADDRS-1:0] i_raddr,
+    output  logic   [BIT_DEPTH-1:0] o_rdata
 );
 
-logic [DLEN-1:0] ram[2 ** ALEN]
-initial $readmemh("wave_rom.mem", ram);
+logic [BIT_DEPTH-1:0] ram[2 ** LUT_ADDRS];
+initial $readmemh(FILENAME, ram);
 
-logic [DLEN-1:0] rdata = 0;
+logic [BIT_DEPTH-1:0] rdata = 0;
 
 always_ff @(posedge sys_clk) begin
     rdata <= ram[i_raddr];
