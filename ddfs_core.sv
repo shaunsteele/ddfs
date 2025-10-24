@@ -3,24 +3,25 @@
 `default_nettype none
 
 module ddfs_core # (
-    parameter int PA_LEN = 30,      // phase accumulator resolution
-    parameter int ROM_DLEN = 16,    // ROM output data resolution
-    parameter int PCM_LEN = 8      // 
+    parameter string FILENAME   = "wave_rom.mem",
+    parameter int PHASE_RES     = 30,   // phase accumulator resolution
+    parameter int BIT_DEPTH     = 16,   // output PCM signal bit depth
+    parameter int LUT_ADDRS     = 8     // LUT ROM sizing
 )(
-    input var logic                     sys_clk,
-    input var logic                     sys_rstn,
+    input   logic                   sys_clk,
+    input   logic                   sys_rstn,
 
-    input var logic                     i_en,
+    input   logic                   i_en,
 
-    input var logic     [PA_LEN-1:0]    i_freq_ctrl,
+    input   logic   [PHASE_RES-1:0] i_freq_ctrl,
 
-    output var logic    [PCM_LEN-1:0]   o_pcm
+    output  logic   [BIT_DEPTH-1:0] o_pcm
 );
 
 logic [PA_LEN-1:0]  pa_phase_reg;
 
 phase_accumulator # (
-    .LEN    (PA_LEN)
+    .PHASE_RES  (PHASE_RES)
 ) u_PA (
     .sys_clk        (sys_clk),
     .sys_rstn       (sys_rstn),
@@ -30,12 +31,18 @@ phase_accumulator # (
     .o_phase_reg    (pa_phase_reg)
 );
 
+initial begin
+    assert (PHASE_RES > LUT_ADDRS)
+    else $error("PHASE_RES: %d must be larger than LUT_ADDRS: %d", PHASE_RES, LUT_ADDRS);
+end
+
 wave_rom # (
-    .DLEN   (ROM_DLEN),
-    .ALEN   (ROM_ALEN)
+    .FILENAME   ("wave_rom.mem"),
+    .BIT_DEPTH  (BIT_DEPTH),
+    .LUT_ADDRS  (LUT_ADDRS)
 ) u_WROM (
     .sys_clk    (sys_clk),
-    .i_raddr    (pa_phase_reg[PA_LEN-1:PA_LEN-ROM_ALEN]),
+    .i_raddr    (pa_phase_reg[PHASE_RES-1:PHASE_RES-LUT_ADDRS]),
     .o_rdata    (o_pcm)
 );
 
