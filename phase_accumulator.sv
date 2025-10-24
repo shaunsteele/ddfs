@@ -3,27 +3,27 @@
 `default_nettype none
 
 module phase_accumulator # (
-    parameter int LEN = 32
+    parameter int PHASE_RES = 30
 ) (
-    input var logic                 sys_clk,
-    input var logic                 sys_rstn,
+    input   logic                   sys_clk,
+    input   logic                   sys_rstn,
 
-    input var logic                 i_en,
-    input var logic                 i_phase_rst,
+    input   logic                   i_en,
+    input   logic                   i_phase_rst,
 
-    input var logic     [LEN-1:0]   i_freq_ctrl,
-    output var logic    [LEN-1:0]   o_phase_reg,
+    input   logic   [PHASE_RES-1:0] i_freq_ctrl,
+    output  logic   [PHASE_RES-1:0] o_phase_reg
 );
 
 
-logic [LEN-1:0] phase_acc;
-logic [LEN-1:0] phase_reg = 0;
+logic [PHASE_RES-1:0] next_phase;
+logic [PHASE_RES-1:0] phase_reg = 0;
 
 always_comb begin
     if (i_en) begin
-        phase_acc = phase_reg + i_freq_ctrl;
+        next_phase = phase_reg + i_freq_ctrl;
     end else begin
-        phase_acc = phase_reg;
+        next_phase = phase_reg;
     end
 end
 
@@ -31,7 +31,7 @@ always_ff @(posedge sys_clk) begin
     if (i_phase_rst) begin
         phase_reg <= 0;
     end else begin
-        phase_reg <= phase_acc;
+        phase_reg <= next_phase;
     end
 
     if (!sys_rstn) begin
